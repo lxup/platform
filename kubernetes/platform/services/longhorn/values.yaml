@@ -31,13 +31,14 @@ defaultBackupStore:
   # clients that require one.
   backupTarget: s3://homelab@auto/
   backupTargetCredentialSecret: longhorn-backup-target
-  # Hourly, not the 300 s default. Each poll LISTs the backupstore for every
-  # backup volume, and on R2 each LIST is a billable Class A operation — at
-  # 288 polls a day, a prime suspect for the 1.43M Class A ops/month (≈ $4.50,
-  # half the R2 bill in Nov 2026). The poll only syncs backups the cluster
-  # didn't create itself (e.g. after restoring onto a fresh cluster); the
-  # nightly RecurringJob creates its Backup objects directly.
-  pollInterval: 3600
+  # Daily, not the 300 s default. Each poll LISTs the backupstore for every
+  # backup volume, and on R2 each LIST is a billable Class A operation; at
+  # 288 polls a day it was a suspect for the 1.43M Class A ops/month (≈ $4.50,
+  # half the R2 bill in Nov 2026). Unrelated to how often backups are taken
+  # (that's the RecurringJob): the poll only syncs backups this cluster did
+  # not create itself, e.g. after restoring onto a fresh cluster. In that case
+  # trigger a sync by hand rather than waiting up to a day.
+  pollInterval: 86400
 
 # Memory requests for the only two components this chart lets us size.
 #
